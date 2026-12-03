@@ -21,8 +21,8 @@
   src = fetchFromGitHub {
     owner = "cachix";
     repo = "agentaps";
-    rev = "82776be22b6d0609117d270827687a180c99dac2";
-    sha256 = "sha256-s6EqqR+JxYNTVCUEycwCN6/ONuYL2AekZRWwf07Yx+Q=";
+    rev = "4558fdbbc8688cb8754153e02030e8d27f761325";
+    sha256 = "sha256-a22OXibT7daQK0QSPNmx3bO4o3g4MBwMsg7iSnjUEXo=";
   };
 
   # glib-sys probes glib-2.0 and native-theme-qt probes Qt6Widgets, so the
@@ -98,6 +98,6 @@
 }).overrideAttrs (_: {
   # crane derives version from Cargo.toml; redefine it here so nix-update can
   # locate and bump it inside this flake instead of crane's store path.
-  version = "0.7.0-unstable-2026-11-30";
+  version = "0.8.0-unstable-2026-12-02";
   __intentionallyOverridingVersion = true;
 })

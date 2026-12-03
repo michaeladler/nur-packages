@@ -46,6 +46,8 @@ update FNAME:
     nix-instantiate --show-trace --expr \
         "let flake = builtins.getFlake (toString ./.); in flake.packages.\${builtins.currentSystem}.\"$pkg\"" \
         --impure >/dev/null
+    # nix-update trusts flake metadata's path; archive first to materialize it.
+    nix develop --command nix flake archive >/dev/null
     update_script=$(nix eval --json --impure --expr \
         "let flake = builtins.getFlake (toString ./.); in flake.packages.x86_64-linux.\"$pkg\".updateScript or null" 2>/dev/null)
     mapfile -t update_cmd < <(jq -r 'if type == "array" then .[] else empty end' <<<"$update_script")

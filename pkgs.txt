@@ -8,6 +8,7 @@ debsbom
 demo-magic
 dffy
 efibootguard
+gomodel
 hax
 kas-container
 libubootenv

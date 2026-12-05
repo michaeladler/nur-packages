@@ -60,15 +60,14 @@
           callPackage = nixpkgs.lib.callPackageWith (final // { craneLib = crane.mkLib final; });
         in
         {
-          # Nix 2.35 can report a lazy store path that nix-update cannot evaluate.
-          nix-update = prev.nix-update.overrideAttrs (old: {
-            patches = (old.patches or [ ]) ++ [
-              (final.fetchpatch {
-                name = "nix-update-prefetch-lazy-flake-source.patch";
-                url = "https://github.com/Mic92/nix-update/commit/d545c1fad667e573128cad0db55fdc77134a4d3c.patch";
-                hash = "sha256-CVSihQevWIwKSnjKo9ilw1hdi4a1t0xr6DunAUKSBFA=";
-              })
-            ];
+          nix-update = prev.nix-update.overrideAttrs (old: rec {
+            version = "1.17.1";
+            src = final.fetchFromGitHub {
+              owner = "Mic92";
+              repo = "nix-update";
+              tag = "v${version}";
+              hash = "sha256-jl+wgLr2KdxZ5bkRR41SfYQTHIqOd9AkihZpa+5FEbM=";
+            };
           });
         }
         // nixpkgs.lib.genAttrs packageNames (n: callPackage pkgPaths.${n} { });

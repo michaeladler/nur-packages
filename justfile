@@ -46,14 +46,26 @@ update FNAME:
     nix-instantiate --show-trace --expr \
         "let flake = builtins.getFlake (toString ./.); in flake.packages.\${builtins.currentSystem}.\"$pkg\"" \
         --impure >/dev/null
-    # nix-update trusts flake metadata's path; archive first to materialize it.
+    # Archive first so updater tools can resolve the local flake source.
     nix develop --command nix flake archive >/dev/null
     update_script=$(nix eval --json --impure --expr \
-        "let flake = builtins.getFlake (toString ./.); in flake.packages.x86_64-linux.\"$pkg\".updateScript or null" 2>/dev/null)
+        "let flake = builtins.getFlake (toString ./.); in flake.packages.\${builtins.currentSystem}.\"$pkg\".updateScript or null" 2>/dev/null)
     mapfile -t update_cmd < <(jq -r 'if type == "array" then .[] else empty end' <<<"$update_script")
     if ((${#update_cmd[@]})); then
-        # Realize updateScript executable; --use-update-script re-evaluates stale flake.
-        nix develop --command "${update_cmd[0]}" --commit --build "${update_cmd[@]:1}" "$pkg"
+        if [[ "${update_cmd[0]##*/}" == unstable-update-script ]]; then
+            # Nixpkgs' updater is not a nix-update CLI wrapper.
+            update_script_drv=$(nix eval --raw --impure --expr \
+                "let flake = builtins.getFlake (toString ./.); script = flake.packages.\${builtins.currentSystem}.\"$pkg\".updateScript; in builtins.head (builtins.attrNames (builtins.getContext (builtins.head script)))")
+            nix build --no-link "$update_script_drv^out" >/dev/null
+            nix develop --command env "UPDATE_NIX_ATTR_PATH=$pkg" "${update_cmd[@]}"
+            nix build --show-trace -L --no-link ".#$pkg"
+            git add -- "{{ FNAME }}"
+            if ! git diff --cached --quiet -- "{{ FNAME }}"; then
+                git commit -m "$pkg: update"
+            fi
+        else
+            nix develop --command "${update_cmd[0]}" --commit --build "${update_cmd[@]:1}" "$pkg"
+        fi
     else
         nix develop --command nix-update --commit --build --flake --version=branch "$pkg"
     fi

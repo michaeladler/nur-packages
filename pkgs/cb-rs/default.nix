@@ -3,7 +3,7 @@
   craneLib,
   fetchFromGitHub,
   installShellFiles,
-  nix-update-script,
+  unstableGitUpdater,
 }:
 
 (craneLib.buildPackage rec {
@@ -35,11 +35,10 @@
   # build-time input, so it is not part of the package's runtime closure.
   passthru.cargoArtifacts = cargoArtifacts;
 
-  passthru.updateScript = nix-update-script {
-    extraArgs = [
-      "--flake"
-      "--version=branch"
-    ];
+  passthru.updateScript = unstableGitUpdater {
+    url = "https://github.com/michaeladler/cb-rs.git";
+    tagPrefix = "v";
+    branch = "main";
   };
 
   meta = {

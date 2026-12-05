@@ -2,6 +2,7 @@
   fetchurl,
   gnutar,
   lib,
+  nix-update-script,
   stdenvNoCC,
 }:
 
@@ -26,6 +27,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   dontPatchELF = true;
 
   nativeBuildInputs = [ gnutar ];
+
+  passthru.updateScript = nix-update-script {
+    extraArgs = [ "--flake" "--version=stable" ];
+  };
 
   installPhase = ''
     tar -xzf $src -C $TMPDIR gomodel LICENSE

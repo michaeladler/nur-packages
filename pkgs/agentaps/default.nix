@@ -2,7 +2,7 @@
   lib,
   craneLib,
   fetchFromGitHub,
-  nix-update-script,
+  unstableGitUpdater,
   pkg-config,
   gtk4,
   qt6,
@@ -79,11 +79,9 @@
         --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath runtimeDependencies}"
     '';
 
-  passthru.updateScript = nix-update-script {
-    extraArgs = [
-      "--flake"
-      "--version=branch"
-    ];
+  passthru.updateScript = unstableGitUpdater {
+    url = "https://github.com/cachix/agentaps.git";
+    tagPrefix = "v";
   };
 
   # cachix needs cargoArtifacts pushed separately: buildDepsOnly output is a
@@ -96,8 +94,7 @@
     license = lib.licenses.asl20;
   };
 }).overrideAttrs (_: {
-  # crane derives version from Cargo.toml; redefine it here so nix-update can
-  # locate and bump it inside this flake instead of crane's store path.
+  # Expose Cargo version here so update-source-version can bump it.
   version = "0.8.0-unstable-2026-12-02";
   __intentionallyOverridingVersion = true;
 })

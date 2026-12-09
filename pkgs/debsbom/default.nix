@@ -7,12 +7,12 @@
 
 python3Packages.buildPythonApplication rec {
   pname = "debsbom";
-  version = "0.10.2";
+  version = "0.11.0";
   pyproject = true;
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-5zFEfYqIEIsbu6Jg9ayJF2fCtxNUTik2xyS1wG/MvQ8=";
+    hash = "sha256-XDlYqiu92Pe6Zc6uMGeHK83vRt8nd1+TuNhDNBD6imY=";
   };
 
   build-system = [ python3Packages.setuptools ];

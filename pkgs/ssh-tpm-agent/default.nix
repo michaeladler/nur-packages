@@ -9,13 +9,13 @@
 
 buildGoModule (finalAttrs: {
   pname = "ssh-tpm-agent";
-  version = "1.0.0-rc2-unstable-2026-11-11";
+  version = "1.0.0-rc2-unstable-2026-12-09";
 
   src = fetchFromGitHub {
     owner = "Foxboron";
     repo = "ssh-tpm-agent";
-    rev = "a9d3ab361986ff560621e7a8d5013ebcf12845ec";
-    hash = "sha256-rgfvCzJYWLUJIe3FPsDxqGomsUO9HgYquLlIhlul4aM=";
+    rev = "f8f442a70f493aceabfd273849dc33dc447f49b6";
+    hash = "sha256-JUdyS7F96pqlzwJbs+kAdCWUpS49yTMyu/K+kBOYpWE=";
   };
 
   proxyVendor = true;

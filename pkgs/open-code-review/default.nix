@@ -9,17 +9,17 @@
 
 buildGoModule (finalAttrs: {
   pname = "open-code-review";
-  version = "1.14.11";
+  version = "1.14.12";
 
   src = fetchFromGitHub {
     owner = "alibaba";
     repo = "open-code-review";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-vGjaUVE1d/xS2OEJm16sJwm5GhFcRyuYRIL0mkdFMqc=";
+    hash = "sha256-lvMHRoLg6f/cYW2KpzwitFb4i96WuL6dt15SvydxINY=";
   };
 
   subPackages = [ "cmd/opencodereview" ];
-  vendorHash = "sha256-60Z3sPZEW4ELAS5KjtJZ9QaR5oekmnqe1PSLz7hOwkY=";
+  vendorHash = "sha256-u5X+xLh4TGZgn2ZgyMqXZcdquNPxvV7+zpU+RseyR/w=";
 
   ldflags = [ "-X main.Version=v${finalAttrs.version}" ];
 

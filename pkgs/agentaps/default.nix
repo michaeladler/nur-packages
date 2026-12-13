@@ -21,8 +21,8 @@
   src = fetchFromGitHub {
     owner = "cachix";
     repo = "agentaps";
-    rev = "1ab95e1effacb8c8dbf5df5ae439f3302cbc7be6";
-    sha256 = "sha256-ARmUmuQOxk05inxTBuemzcaR+tPQUh9J6iYeFGumnRY=";
+    rev = "2a9a11555459b10a423830fc9375b03412f99f47";
+    sha256 = "sha256-2V56zN2QGTX5bm5pLh+QAr9HB2iiXcQIiOh+Y2L7riM=";
   };
 
   # glib-sys probes glib-2.0 and native-theme-qt probes Qt6Widgets, so the
@@ -95,6 +95,6 @@
   };
 }).overrideAttrs (_: {
   # Expose Cargo version here so update-source-version can bump it.
-  version = "0.8.0-unstable-2026-12-10";
+  version = "0.8.0-unstable-2026-12-12";
   __intentionallyOverridingVersion = true;
 })

@@ -11,7 +11,7 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "gomodel";
-  version = "0.2.13";
+  version = "0.2.14";
 
   src = fetchurl {
     url = "https://github.com/ENTERPILOT/GoModel/releases/download/v${finalAttrs.version}/gomodel_${finalAttrs.version}_linux_${arch}.tar.gz";
@@ -19,7 +19,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       if arch == "arm64" then
         "sha256-i+IoOo+WE8ytuDggaJkvmvJ8RrcFVybLZtTFuHrBwwU="
       else
-        "sha256-pSBxMxIGl7oVf1z37NzeHgyOzUxjQdnoyjPs6QuZOLA=";
+        "sha256-GmA5zUIuJFkSy5s2QAn3y22oelvEyAKB/OAGyn/Zc6g=";
   };
 
   dontUnpack = true;

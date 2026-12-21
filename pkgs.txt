@@ -9,6 +9,7 @@ demo-magic
 dffy
 efibootguard
 gomodel
+goose-lang
 hax
 kas-container
 libubootenv

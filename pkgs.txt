@@ -17,6 +17,5 @@ ocgc
 open-code-review
 skipcpio
 ssh-askpass-zigtk
-ssh-tpm-agent
 sso-mib
 vcalendar-filter

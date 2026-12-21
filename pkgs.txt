@@ -13,6 +13,7 @@ hax
 kas-container
 libubootenv
 linux-entra-sso
+ocgc
 open-code-review
 skipcpio
 ssh-askpass-zigtk

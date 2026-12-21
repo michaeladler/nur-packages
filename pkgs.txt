@@ -19,5 +19,4 @@ skipcpio
 ssh-askpass-zigtk
 ssh-tpm-agent
 sso-mib
-tsk
 vcalendar-filter

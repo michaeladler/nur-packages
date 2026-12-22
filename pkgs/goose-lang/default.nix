@@ -1,8 +1,9 @@
 {
   stdenv,
   lib,
-  fetchurl,
+  fetchFromGitHub,
   cmake,
+  nix-update-script,
 }:
 
 let
@@ -12,12 +13,19 @@ stdenv.mkDerivation {
   pname = "goose-lang";
   inherit version;
 
-  src = fetchurl {
-    url = "https://github.com/aardappel/goose/archive/refs/tags/v${version}.tar.gz";
-    hash = "sha256-MQuZry+Aw+yHQXyOMUHdiXNUkqVnMDZqDe4RnSkQ8Ok=";
+  src = fetchFromGitHub {
+    owner = "aardappel";
+    repo = "goose";
+    # Keep literal so nix-update can replace it with a commit SHA for branch updates.
+    rev = "v2026.6";
+    hash = "sha256-JytfaaEp1sqwfHjEVfabJk/REJZZMu+aOZHPq9RP+7Y=";
   };
 
   nativeBuildInputs = [ cmake ];
+
+  passthru.updateScript = nix-update-script {
+    extraArgs = [ "--flake" "--version=stable" ];
+  };
 
   cmakeFlags = [
     "-DCMAKE_BUILD_TYPE=Release"

@@ -1,6 +1,7 @@
 agentaps
 bed
 bend2-lsp
+blood
 cargo-clean-all
 cb-rs
 colorized-logs

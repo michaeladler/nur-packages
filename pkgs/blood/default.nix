@@ -12,7 +12,7 @@
 }:
 
 let
-  version = "0.0.19";
+  version = "0.0.23";
 
   # Blood's compiler is written in Blood, so an upstream release build
   # compiles it. The seed is only used during the build.
@@ -20,12 +20,12 @@ let
     x86_64-linux = {
       host = "linux-x86_64";
       cpu = "x86-64-v3";
-      hash = "sha256-HtnBoi8mpd4EkBoM0qxOXchvx03BFRIx0wzAH4ihucg=";
+      hash = "sha256-Irx7SJZgffwNadq5HbVEFrlDZ7gWRud9EgVPaChm7Jo=";
     };
     aarch64-linux = {
       host = "linux-arm64";
       cpu = "generic";
-      hash = "sha256-JI0XnE1CwjigWrhQi13iye4yeCKQUyJ06AVjk+RtHpA=";
+      hash = "sha256-2RYk4ArHVg0hOxe24ORL0UdxCXGhWk+9aYW/bvtQbX4=";
     };
   };
 
@@ -53,7 +53,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "anomalyco";
     repo = "blood";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-fkkoHXXP4HP/PY4C1gzUXuVzPj5fdqMgUkXZyRf23iE=";
+    hash = "sha256-C40fsI6Ntp9S4sW0sI/bCtBG4T1dXuRvnLr0YodxAQE=";
   };
 
   strictDeps = true;
@@ -145,6 +145,8 @@ stdenv.mkDerivation (finalAttrs: {
           "x86_64-linux"
           "--subpackage"
           "seed"
+          "--override-filename"
+          "pkgs/blood/default.nix"
         ];
       })
       (nix-update-script {
@@ -155,6 +157,8 @@ stdenv.mkDerivation (finalAttrs: {
           "aarch64-linux"
           "--subpackage"
           "seed"
+          "--override-filename"
+          "pkgs/blood/default.nix"
         ];
       })
     ];

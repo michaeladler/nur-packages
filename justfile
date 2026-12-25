@@ -50,7 +50,12 @@ update FNAME:
     nix develop --command nix flake archive >/dev/null
     update_script=$(nix eval --json --impure --expr \
         "let flake = builtins.getFlake (toString ./.); in flake.packages.\${builtins.currentSystem}.\"$pkg\".updateScript or null" 2>/dev/null)
-    mapfile -t update_cmd < <(jq -r 'if type == "array" then .[] else empty end' <<<"$update_script")
+    mapfile -t update_cmd < <(jq -r '
+        if type == "array" then .[]
+        elif type == "object" and (.command | type == "array") then
+            ["nix-update", "--flake", "--use-update-script"][]
+        else empty end
+    ' <<<"$update_script")
     if ((${#update_cmd[@]})); then
         if [[ "${update_cmd[0]##*/}" == unstable-update-script ]]; then
             # Nixpkgs' updater is not a nix-update CLI wrapper.

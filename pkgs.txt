@@ -1,5 +1,4 @@
 agentaps
-bed
 blood
 cargo-clean-all
 cb-rs

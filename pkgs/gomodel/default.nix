@@ -20,7 +20,7 @@ buildGoModule (finalAttrs: {
   };
 
   patches = [
-    ./0001-fix-github-copilot-match-OpenCode-user-agent.patch
+    ./0001-fix-github-copilot-add-missing-Copilot-headers.patch
   ];
 
   postPatch = ''

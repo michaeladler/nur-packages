@@ -1,0 +1,80 @@
+From d0f4d13e524cc24b4ee261dacb71657844802c67 Mon Sep 17 00:00:00 2001
+From: Michael Adler <therisen06@gmail.com>
+Date: Sat, 26 Dec 2026 14:29:22 +0100
+Subject: [PATCH] fix(github-copilot): add missing Copilot headers
+
+The Copilot gateway rejects Gemini models such as gemini-helium and
+gemini-4-neon when requests use Go's default User-Agent.
+---
+ .../providers/githubcopilot/githubcopilot_test.go  |  8 ++++++++
+ internal/providers/githubcopilot/headers.go        | 14 ++++++++++++++
+ 2 files changed, 22 insertions(+)
+
+diff --git a/internal/providers/githubcopilot/githubcopilot_test.go b/internal/providers/githubcopilot/githubcopilot_test.go
+index 1da09ce0..53ce3e14 100644
+--- a/internal/providers/githubcopilot/githubcopilot_test.go
++++ b/internal/providers/githubcopilot/githubcopilot_test.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"io"
+ 	"net/http"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/goccy/go-json"
+@@ -419,6 +420,13 @@ func TestHeaders(t *testing.T) {
+ 			assert.Equal(t, tt.wantPath, req.Path)
+ 			assert.Equal(t, "Bearer gho_test", req.Header.Get("Authorization"))
+ 			assert.Equal(t, "conversation-edits", req.Header.Get("Openai-Intent"))
++			editorVersion := req.Header.Get("Editor-Version")
++			assert.True(t, strings.HasPrefix(editorVersion, "vscode/"), "Editor-Version = %q, want prefix vscode/", editorVersion)
++			editorPluginVersion := req.Header.Get("Editor-Plugin-Version")
++			assert.True(t, strings.HasPrefix(editorPluginVersion, "copilot-chat/"), "Editor-Plugin-Version = %q, want prefix copilot-chat/", editorPluginVersion)
++			assert.Equal(t, "vscode-chat", req.Header.Get("Copilot-Integration-Id"))
++			userAgent := req.Header.Get("User-Agent")
++			assert.True(t, strings.HasPrefix(userAgent, "GithubCopilot/"), "User-Agent = %q, want prefix GithubCopilot/", userAgent)
+ 			assert.Equal(t, tt.wantInitiator, req.Header.Get("X-Initiator"))
+ 			if tt.wantVision {
+ 				assert.Equal(t, "true", req.Header.Get("Copilot-Vision-Request"))
+diff --git a/internal/providers/githubcopilot/headers.go b/internal/providers/githubcopilot/headers.go
+index 0493e526..1d867695 100644
+--- a/internal/providers/githubcopilot/headers.go
++++ b/internal/providers/githubcopilot/headers.go
+@@ -13,6 +13,7 @@ import (
+ )
+ 
+ // Copilot request headers, as Copilot's own clients send them.
++// Some models, such as Gemini 4 Neon, fail with Go's default User-Agent.
+ const (
+ 	// initiatorHeader says who started the turn: "user" for a user message,
+ 	// "agent" for a tool-call continuation.
+@@ -22,6 +23,15 @@ const (
+ 	visionHeader = "Copilot-Vision-Request"
+ 	intentHeader = "Openai-Intent"
+ 	intent       = "conversation-edits"
++
++	editorVersionHeader       = "Editor-Version"
++	editorVersion             = "vscode/1.151.1"
++	editorPluginVersionHeader = "Editor-Plugin-Version"
++	editorPluginVersion       = "copilot-chat/0.52.0"
++	integrationIDHeader       = "Copilot-Integration-Id"
++	integrationID             = "vscode-chat"
++	userAgentHeader           = "User-Agent"
++	defaultUserAgent          = "GithubCopilot/1.388.0"
+ )
+ 
+ // setHeaders applies the credential and the headers every Copilot request
+@@ -29,6 +39,10 @@ const (
+ func setHeaders(req *http.Request, apiKey string) {
+ 	providers.SetAuthHeaders(req, apiKey, providers.AuthHeaderConfig{AuthScheme: "Bearer "})
+ 	req.Header.Set(intentHeader, intent)
++	req.Header.Set(editorVersionHeader, editorVersion)
++	req.Header.Set(editorPluginVersionHeader, editorPluginVersion)
++	req.Header.Set(integrationIDHeader, integrationID)
++	req.Header.Set(userAgentHeader, defaultUserAgent)
+ }
+ 
+ // chatHeaders derives the initiator and vision headers from a chat request.
+-- 
+2.56.1
+

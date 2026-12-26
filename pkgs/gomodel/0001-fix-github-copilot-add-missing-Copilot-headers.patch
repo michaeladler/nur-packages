@@ -1,17 +1,108 @@
-From d0f4d13e524cc24b4ee261dacb71657844802c67 Mon Sep 17 00:00:00 2001
+From c13557666712f86226eb83344a0e3c99344aaecb Mon Sep 17 00:00:00 2001
 From: Michael Adler <therisen06@gmail.com>
 Date: Sat, 26 Dec 2026 14:29:22 +0100
 Subject: [PATCH] fix(github-copilot): add missing Copilot headers
 
 The Copilot gateway rejects Gemini models such as gemini-helium and
-gemini-4-neon when requests use Go's default User-Agent.
----
- .../providers/githubcopilot/githubcopilot_test.go  |  8 ++++++++
- internal/providers/githubcopilot/headers.go        | 14 ++++++++++++++
- 2 files changed, 22 insertions(+)
+gemini-4-neon when requests use Go's default User-Agent. Set
+Editor-Version, Editor-Plugin-Version, Copilot-Integration-Id, and
+User-Agent on Copilot requests, and strip inbound User-Agent on
+passthrough so client defaults do not overwrite Copilot's value.
 
+Leave these headers out of the plugin upstream deny list so plugins
+(Exchange.Headers.Upstream and header_edit's upstream_set) can still
+override them explicitly on any provider, while Copilot's defaults
+apply whenever no plugin sets them.
+---
+ internal/core/plugin_upstream_headers_test.go |  4 +++
+ .../plugins/builtin/headeredit/plugin_test.go | 12 +++++++
+ .../providers/githubcopilot/githubcopilot.go  | 17 +++++++++
+ .../githubcopilot/githubcopilot_test.go       | 36 +++++++++++++++++++
+ internal/providers/githubcopilot/headers.go   | 14 ++++++++
+ 5 files changed, 83 insertions(+)
+
+diff --git a/internal/core/plugin_upstream_headers_test.go b/internal/core/plugin_upstream_headers_test.go
+index 4dfee2da..518651d4 100644
+--- a/internal/core/plugin_upstream_headers_test.go
++++ b/internal/core/plugin_upstream_headers_test.go
+@@ -60,6 +60,10 @@ func TestIsPluginUpstreamHeaderDenied(t *testing.T) {
+ 		{name: "Helicone-Property-Tenant", want: false},
+ 		{name: "X-Tenant", want: false},
+ 		{name: "Anthropic-Version", want: false},
++		{name: "User-Agent", want: false},
++		{name: "Editor-Version", want: false},
++		{name: "Editor-Plugin-Version", want: false},
++		{name: "Copilot-Integration-Id", want: false},
+ 	}
+ 	for _, tt := range tests {
+ 		assert.Equal(t, tt.want, IsPluginUpstreamHeaderDenied(tt.name), "IsPluginUpstreamHeaderDenied(%q)", tt.name)
+diff --git a/internal/plugins/builtin/headeredit/plugin_test.go b/internal/plugins/builtin/headeredit/plugin_test.go
+index a413697d..e7359d97 100644
+--- a/internal/plugins/builtin/headeredit/plugin_test.go
++++ b/internal/plugins/builtin/headeredit/plugin_test.go
+@@ -137,6 +137,8 @@ func TestInitAccepts(t *testing.T) {
+ 		{"token-ish remove allowed", `{"request_remove": "X-Session-Token"}`},
+ 		{"value with colon", `{"response_set": "X-Time: 12:30"}`},
+ 		{"upstream metadata", `{"upstream_set": "Helicone-Property-Tenant: acme"}`},
++		{"upstream user-agent", `{"upstream_set": "User-Agent: custom-agent/1.0"}`},
++		{"upstream copilot headers", `{"upstream_set": "Editor-Version: vscode/1.0\nEditor-Plugin-Version: copilot-chat/1.0\nCopilot-Integration-Id: vscode-chat"}`},
+ 		// The upstream deny list applies to upstream_set only: the other fields
+ 		// edit the live request or the client response, not the provider call.
+ 		{"request content type", `{"request_set": "Content-Type: application/json"}`},
+@@ -146,6 +148,16 @@ func TestInitAccepts(t *testing.T) {
+ 		t.Run(tt.name, func(t *testing.T) {
+ 			err := New().Init(context.Background(), json.RawMessage(tt.cfg), plugintest.NewHost())
+ 			require.NoError(t, err)
++
++			if tt.cfg == "" || tt.cfg == "null" {
++				return
++			}
++			cfg, err := decodeConfig(json.RawMessage(tt.cfg))
++			require.NoError(t, err)
++			_, _, _, err = compile(cfg, func(field string, line int, err error) {
++				t.Errorf("unexpected ignored header on %s line %d: %v", field, line, err)
++			})
++			require.NoError(t, err)
+ 		})
+ 	}
+ }
+diff --git a/internal/providers/githubcopilot/githubcopilot.go b/internal/providers/githubcopilot/githubcopilot.go
+index fee798da..be8981ef 100644
+--- a/internal/providers/githubcopilot/githubcopilot.go
++++ b/internal/providers/githubcopilot/githubcopilot.go
+@@ -11,6 +11,7 @@ package githubcopilot
+ import (
+ 	"context"
+ 	"io"
++	"strings"
+ 
+ 	"github.com/enterpilot/gomodel/internal/core"
+ 	"github.com/enterpilot/gomodel/internal/providers"
+@@ -63,6 +64,22 @@ func New(cfg providers.ProviderConfig, opts providers.ProviderOptions) core.Prov
+ 	return p
+ }
+ 
++// Passthrough keeps Copilot's required User-Agent while forwarding other headers.
++func (p *Provider) Passthrough(ctx context.Context, req *core.PassthroughRequest) (*core.PassthroughResponse, error) {
++	if req == nil {
++		return p.ChatCompatible.Passthrough(ctx, nil)
++	}
++
++	forwarded := *req
++	forwarded.Headers = req.Headers.Clone()
++	for name := range forwarded.Headers {
++		if strings.EqualFold(name, userAgentHeader) {
++			delete(forwarded.Headers, name)
++		}
++	}
++	return p.ChatCompatible.Passthrough(ctx, &forwarded)
++}
++
+ // ChatCompletion sends the request to /chat/completions, or through the
+ // Responses API for a model Copilot serves only there.
+ func (p *Provider) ChatCompletion(ctx context.Context, req *core.ChatRequest) (*core.ChatResponse, error) {
 diff --git a/internal/providers/githubcopilot/githubcopilot_test.go b/internal/providers/githubcopilot/githubcopilot_test.go
-index 1da09ce0..53ce3e14 100644
+index 1da09ce0..d58e260c 100644
 --- a/internal/providers/githubcopilot/githubcopilot_test.go
 +++ b/internal/providers/githubcopilot/githubcopilot_test.go
 @@ -4,6 +4,7 @@ import (
@@ -36,6 +127,38 @@ index 1da09ce0..53ce3e14 100644
  			assert.Equal(t, tt.wantInitiator, req.Header.Get("X-Initiator"))
  			if tt.wantVision {
  				assert.Equal(t, "true", req.Header.Get("Copilot-Vision-Request"))
+@@ -428,3 +436,31 @@ func TestHeaders(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestPassthrough_PreservesCopilotUserAgentWithoutMutatingRequest(t *testing.T) {
++	server, capture := providertest.JSONServer(t, http.StatusOK, `{}`)
++	provider := newTestProvider("gho_test", server.URL, server.Client(), llmclient.Hooks{})
++	req := &core.PassthroughRequest{
++		Method:   http.MethodGet,
++		Endpoint: "/models",
++		Headers: http.Header{
++			"User-Agent":             {"Go-http-client/1.1"},
++			"X-Forwarded-Header":     {"client-value"},
++			"X-Plugin-Override-Test": {"client-value"},
++		},
++	}
++	originalHeaders := req.Headers.Clone()
++	ctx := core.WithPluginUpstreamHeaders(context.Background(), http.Header{
++		"X-Plugin-Override-Test": {"plugin-value"},
++	})
++
++	resp, err := provider.Passthrough(ctx, req)
++	require.NoError(t, err)
++	require.NoError(t, resp.Body.Close())
++
++	outbound := capture.Last(t).Header
++	assert.Equal(t, defaultUserAgent, outbound.Get(userAgentHeader))
++	assert.Equal(t, "client-value", outbound.Get("X-Forwarded-Header"))
++	assert.Equal(t, "plugin-value", outbound.Get("X-Plugin-Override-Test"))
++	assert.Equal(t, originalHeaders, req.Headers, "passthrough must not mutate caller headers")
++}
 diff --git a/internal/providers/githubcopilot/headers.go b/internal/providers/githubcopilot/headers.go
 index 0493e526..1d867695 100644
 --- a/internal/providers/githubcopilot/headers.go

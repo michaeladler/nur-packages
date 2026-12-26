@@ -1,4 +1,6 @@
 {
+  buildGoModule,
+  fetchFromGitHub,
   fetchurl,
   gnutar,
   lib,
@@ -6,44 +8,80 @@
   stdenvNoCC,
 }:
 
-let
-  arch = if stdenvNoCC.hostPlatform.isAarch64 then "arm64" else "amd64";
-in
-stdenvNoCC.mkDerivation (finalAttrs: {
+buildGoModule (finalAttrs: {
   pname = "gomodel";
   version = "0.2.15";
 
-  src = fetchurl {
-    url = "https://github.com/ENTERPILOT/GoModel/releases/download/v${finalAttrs.version}/gomodel_${finalAttrs.version}_linux_${arch}.tar.gz";
-    hash =
-      if arch == "arm64" then
-        "sha256-i+IoOo+WE8ytuDggaJkvmvJ8RrcFVybLZtTFuHrBwwU="
-      else
-        "sha256-G5z1vfibfaGd2yzhzv/iGTbl9GK6xnuKbxJkH9N0lqo=";
+  src = fetchFromGitHub {
+    owner = "ENTERPILOT";
+    repo = "GoModel";
+    rev = "v${finalAttrs.version}";
+    hash = "sha256-HpG63sCQmxt+6sdxGBHcZZzQZ5dpzyVTgbbbaczvTlw=";
   };
 
-  dontUnpack = true;
-  dontBuild = true;
-  dontPatchELF = true;
+  patches = [
+    ./0001-fix-github-copilot-match-OpenCode-user-agent.patch
+  ];
+
+  postPatch = ''
+    sed -i -E 's/^go 1\.27\.[0-9]+$/go 1.27.4/' go.mod
+    tar -xzf ${finalAttrs.passthru.dashboard} -C .
+  '';
 
   nativeBuildInputs = [ gnutar ];
+  subPackages = [ "cmd/gomodel" ];
+  vendorHash = "sha256-N5U/9SEKo5da3q7s4mKKKN7VG1rPgBsM5wDB2YQIaMM=";
+  tags = [ "grpcnotrace" ];
+  env.CGO_ENABLED = 0;
+  dontPatchELF = true;
+  ldflags = [
+    "-s"
+    "-w"
+    "-X github.com/enterpilot/gomodel/internal/version.Version=v${finalAttrs.version}"
+  ];
 
-  passthru.updateScript = nix-update-script {
-    extraArgs = [ "--flake" "--version=stable" ];
-  };
-
-  installPhase = ''
-    tar -xzf $src -C $TMPDIR gomodel LICENSE
-    install -Dm755 $TMPDIR/gomodel $out/bin/gomodel
-    install -Dm644 $TMPDIR/LICENSE $out/share/licenses/gomodel/LICENSE
+  postInstall = ''
+    install -Dm644 LICENSE $out/share/licenses/gomodel/LICENSE
   '';
+
+  checkPhase = ''
+    runHook preCheck
+    test -s internal/admin/dashboard/static/dist/index.html
+    go test -tags=grpcnotrace -count=1 ./internal/providers/githubcopilot
+    runHook postCheck
+  '';
+
+  passthru = {
+    # Upstream source omits static/dist; releases publish this embedded UI separately.
+    dashboard = stdenvNoCC.mkDerivation {
+      pname = "gomodel-dashboard";
+      version = finalAttrs.version;
+      src = fetchurl {
+        url = "https://github.com/ENTERPILOT/GoModel/releases/download/v${finalAttrs.version}/gomodel_${finalAttrs.version}_dashboard.tar.gz";
+        hash = "sha256-UNQJ/p//52fOkzy8vd+m4E1LvJntfELX3ncmPcB6sOE=";
+      };
+      dontUnpack = true;
+      installPhase = ''
+        cp "$src" "$out"
+      '';
+    };
+
+    updateScript = nix-update-script {
+      extraArgs = [
+        "--flake"
+        "--version=stable"
+        "--subpackage"
+        "dashboard"
+      ];
+    };
+  };
 
   meta = {
     description = "AI gateway and control plane for LLM APIs";
     homepage = "https://github.com/ENTERPILOT/GoModel";
     license = lib.licenses.mit;
     maintainers = [ lib.maintainers.michaeladler ];
-    sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
+    sourceProvenance = with lib.sourceTypes; [ fromSource ];
     platforms = [
       "x86_64-linux"
       "aarch64-linux"

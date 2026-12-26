@@ -1,5 +1,5 @@
 build PKG:
-    nix build --print-out-paths --show-trace -L '.#{{ PKG }}'
+    rom build '.#{{ PKG }}'
 
 # nix build --print-out-paths pipes push only the runtime closure; this pushes
 # the full build closure so the package builds without downloading build deps.

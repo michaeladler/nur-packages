@@ -8,7 +8,6 @@
   llvmPackages,
   versionCheckHook,
   nix-update-script,
-  _experimental-update-script-combinators,
 }:
 
 let
@@ -21,11 +20,6 @@ let
       host = "linux-x86_64";
       cpu = "x86-64-v3";
       hash = "sha256-Irx7SJZgffwNadq5HbVEFrlDZ7gWRud9EgVPaChm7Jo=";
-    };
-    aarch64-linux = {
-      host = "linux-arm64";
-      cpu = "generic";
-      hash = "sha256-2RYk4ArHVg0hOxe24ORL0UdxCXGhWk+9aYW/bvtQbX4=";
     };
   };
 
@@ -137,31 +131,17 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru = {
     inherit seed;
-    updateScript = _experimental-update-script-combinators.sequence [
-      (nix-update-script {
-        extraArgs = [
-          "--flake"
-          "--system"
-          "x86_64-linux"
-          "--subpackage"
-          "seed"
-          "--override-filename"
-          "pkgs/blood/default.nix"
-        ];
-      })
-      (nix-update-script {
-        extraArgs = [
-          "--flake"
-          "--version=skip"
-          "--system"
-          "aarch64-linux"
-          "--subpackage"
-          "seed"
-          "--override-filename"
-          "pkgs/blood/default.nix"
-        ];
-      })
-    ];
+    updateScript = nix-update-script {
+      extraArgs = [
+        "--flake"
+        "--system"
+        "x86_64-linux"
+        "--subpackage"
+        "seed"
+        "--override-filename"
+        "pkgs/blood/default.nix"
+      ];
+    };
   };
 
   meta = {

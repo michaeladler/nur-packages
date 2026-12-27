@@ -83,6 +83,7 @@ update-all:
     nix flake update
     echo "Updating packages..."
     mapfile -d '' -t files < <(find pkgs -type f -name "*.nix" -print0 | sort -z)
+    failed=()
     for file in "${files[@]}"; do
         if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
             echo "::group::Updating $file"
@@ -100,7 +101,13 @@ update-all:
                 echo "::endgroup::"
             fi
             printf 'FAILED: %s (exit %d)\n' "$file" "$status" >&2
-            exit "$status"
+            failed+=("$file")
         fi
     done
-    echo "Success!"
+    if ((${#failed[@]})); then
+        printf '\nFAILED packages (%d):\n' "${#failed[@]}" >&2
+        printf '  %s\n' "${failed[@]}" >&2
+        echo "Done with failures."
+    else
+        echo "Success!"
+    fi

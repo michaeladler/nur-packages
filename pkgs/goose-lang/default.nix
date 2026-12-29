@@ -7,7 +7,7 @@
 }:
 
 let
-  version = "2026.7";
+  version = "2026.6";
 in
 stdenv.mkDerivation {
   pname = "goose-lang";
@@ -17,8 +17,8 @@ stdenv.mkDerivation {
     owner = "aardappel";
     repo = "goose";
     # Keep literal so nix-update can replace it with a commit SHA for branch updates.
-    rev = "v2026.7";
-    hash = "sha256-8tLT4sSP4LqgJmiAnz5LzEGzOE0N4EV8D+DIR0QX7E8=";
+    rev = "v2026.6";
+    hash = "sha256-JytfaaEp1sqwfHjEVfabJk/REJZZMu+aOZHPq9RP+7Y=";
   };
 
   nativeBuildInputs = [ cmake ];

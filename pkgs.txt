@@ -18,4 +18,5 @@ open-code-review
 skipcpio
 ssh-askpass-zigtk
 sso-mib
+switchblade
 vcalendar-filter

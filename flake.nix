@@ -2,6 +2,8 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     crane.url = "github:ipetkov/crane";
+    blood-nix.url = "github:polyvariant/blood-nix";
+    blood-nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -9,6 +11,7 @@
       self,
       nixpkgs,
       crane,
+      blood-nix,
       ...
     }:
     let
@@ -59,6 +62,8 @@
         let
           callPackage = nixpkgs.lib.callPackageWith (final // { craneLib = crane.mkLib final; });
         in
+        (blood-nix.overlays.default final prev)
+        //
         {
           nix-update = prev.nix-update.overrideAttrs (old: rec {
             version = "1.17.1";

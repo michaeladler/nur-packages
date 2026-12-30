@@ -42,6 +42,10 @@ update FNAME:
     #!/usr/bin/env bash
     set -euxo pipefail
     pkg=$(basename "$(dirname "{{ FNAME }}")")
+    backup=$(mktemp)
+    cp "{{ FNAME }}" "$backup"
+    trap 'cp "$backup" "{{ FNAME }}"' ERR
+    trap 'rm -f "$backup"' EXIT
     echo "{{ FNAME }}: starting update"
     nix-instantiate --show-trace --expr \
         "let flake = builtins.getFlake (toString ./.); in flake.packages.\${builtins.currentSystem}.\"$pkg\"" \

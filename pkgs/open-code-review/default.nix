@@ -9,13 +9,13 @@
 
 buildGoModule (finalAttrs: {
   pname = "open-code-review";
-  version = "1.15.5";
+  version = "1.15.6";
 
   src = fetchFromGitHub {
     owner = "alibaba";
     repo = "open-code-review";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-sIfcb5bFOl1MsOtX4py4IVxe1CAOUR9tjMnuH+cuy1s=";
+    hash = "sha256-90LMS0UeWCiOBm/N0vDMUKeu4sgXoRnpJko6vzJfjLQ=";
   };
 
   subPackages = [ "cmd/opencodereview" ];

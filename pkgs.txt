@@ -10,7 +10,6 @@ efibootguard
 gomodel
 goose-lang
 hax
-hc-tui
 kas-container
 libubootenv
 linux-entra-sso

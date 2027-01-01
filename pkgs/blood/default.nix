@@ -11,7 +11,7 @@
 }:
 
 let
-  version = "0.0.28";
+  version = "0.0.30";
 
   # Blood's compiler is written in Blood, so an upstream release build
   # compiles it. The seed is only used during the build.
@@ -19,7 +19,7 @@ let
     x86_64-linux = {
       host = "linux-x86_64";
       cpu = "x86-64-v3";
-      hash = "sha256-ZyL0jsBAcBdZXAU5aCB3EyOFYHcQ8WV+N2aISmSDNls=";
+      hash = "sha256-Y0cJpd89zqC2kirW1IxCbP6SmH8UV8ShPmeKtJFc8as=";
     };
   };
 
@@ -47,7 +47,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "anomalyco";
     repo = "blood";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-zrrGGLIhVESmj6Yd/4zyQJtJrrpoHn4gO2+DwNsaMEE=";
+    hash = "sha256-mNEDNGkjpdnr6GSf2+1aE/WUVuHYuYtnAm8KtZ4uTrk=";
   };
 
   strictDeps = true;

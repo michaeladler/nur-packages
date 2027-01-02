@@ -10,13 +10,13 @@
 
 stdenv.mkDerivation {
   pname = "libubootenv";
-  version = "0.3.8-unstable-2026-11-20";
+  version = "0.3.8-unstable-2027-01-01";
 
   src = fetchFromGitHub {
     owner = "sbabic";
     repo = "libubootenv";
-    rev = "b742439f4b0258b877c091340465beacad5a303b";
-    sha256 = "sha256-LXx5KTgF5APRXQfmXx99k8GuI7pY/6KoiDDATE5QQcE=";
+    rev = "6e24936c0d779862b0a4ae8c6f6a4dc16bdffb8c";
+    sha256 = "sha256-VszzsdbPpcgJms5afI+kJMxWWdDhDx+fSwSJUlxurJY=";
   };
 
   nativeBuildInputs = [

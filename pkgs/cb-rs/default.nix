@@ -10,8 +10,8 @@
   src = fetchFromGitHub {
     owner = "michaeladler";
     repo = "cb-rs";
-    rev = "aeb70825ff9030e5b07eb832690e17f2c197e568";
-    sha256 = "sha256-uI+gL9eXtFs9f+Ng+2DAFoigplyYjdBqvZ0yk+xzvuk=";
+    rev = "56a21883b59a0a97bc50367e964f542488a70df8";
+    sha256 = "sha256-WiDaa0Jgwzs38hFAiTrDnzS82l1HTjjDOxD1JSXMaPc=";
   };
 
   cargoArtifacts = craneLib.buildDepsOnly {
@@ -50,6 +50,6 @@
 }).overrideAttrs
   (_: {
     # Expose Cargo version in this flake for nix-update.
-    version = "0.2.0-unstable-2026-12-15";
+    version = "0.2.0-unstable-2027-01-01";
     __intentionallyOverridingVersion = true;
   })
